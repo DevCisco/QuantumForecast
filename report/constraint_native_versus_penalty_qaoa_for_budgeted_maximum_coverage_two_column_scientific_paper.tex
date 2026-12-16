@@ -1,0 +1,1047 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[a4paper, margin=1.8cm, columnsep=0.65cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{pict2e}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{tblhead}{RGB}{235,241,248}
+\definecolor{tblbg}{RGB}{249,251,253}
+\definecolor{tblborder}{RGB}{180,196,214}
+\definecolor{gridcol}{RGB}{226,232,240}
+\definecolor{axiscol}{RGB}{60,68,78}
+\definecolor{cXYDicke}{RGB}{0,114,178}
+\definecolor{cXYBasis}{RGB}{0,158,115}
+\definecolor{cPenTight}{RGB}{213,94,0}
+\definecolor{cPenAuto}{RGB}{230,159,0}
+\definecolor{cRand}{RGB}{120,126,134}
+\definecolor{cHEA}{RGB}{204,121,167}
+
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{1em}
+\newcommand{\Pauto}{P_{\mathrm{auto}}}
+\newcommand{\Ptight}{P_{\mathrm{tight}}}
+
+% Verified numeric macros from summary.json, summary_ext.json, and CSV tables
+\newcommand{\NR}{72}
+\newcommand{\NH}{12}
+\newcommand{\HardRate}{0.33}
+\newcommand{\DickeWins}{252}
+\newcommand{\DickeTot}{252}
+\newcommand{\BasisSig}{13}
+\newcommand{\BasisTot}{15}
+\newcommand{\RandBestK}{0.999}
+\newcommand{\PenBestK}{0.996}
+\newcommand{\PenTopOne}{0.991}
+\newcommand{\NullMean}{11.47}
+\newcommand{\GreedyFailR}{3}
+\newcommand{\GreedyH}{0.945}
+\newcommand{\LPH}{0.928}
+\newcommand{\LamSparse}{100.0}
+\newcommand{\LamDense}{98.5}
+\newcommand{\LamZeroSparse}{4.0}
+\newcommand{\LamZeroDense}{0.0}
+\newcommand{\WsR}{0.834}
+\newcommand{\StdR}{0.683}
+\newcommand{\WsH}{0.827}
+\newcommand{\StdH}{0.733}
+\newcommand{\MaStdOne}{$4.4\times 10^{-3}$}
+\newcommand{\MaStdFortyFive}{$7.9\times 10^{-6}$}
+\newcommand{\MaOne}{$3.3\times 10^{-6}$}
+
+\newcommand{\TabQuality}{
+uniform random $k$-subset & 1.00 & 0.653 [0.626, 0.678] & 0.011 [0.007, 0.016] & 0.726 [0.708, 0.746] \\
+penalty, $\Pauto$ & 0.57 & 0.653 [0.627, 0.679] & 0.006 [0.004, 0.009] & 0.727 [0.709, 0.746] \\
+penalty, $\Ptight$ & 0.55 & 0.659 [0.633, 0.685] & 0.007 [0.004, 0.010] & 0.734 [0.717, 0.752] \\
+XY, basis start & 1.00 & 0.811 [0.761, 0.859] & 0.029 [0.000, 0.075] & 0.837 [0.799, 0.872] \\
+XY, Dicke start & 1.00 & 0.795 [0.771, 0.816] & 0.073 [0.047, 0.102] & 0.826 [0.804, 0.847] \\
+}
+
+\newcommand{\TabSlopes}{
+\rowcolor{tblhead}\textbf{Ansatz} & $\mathbf{Var_\theta[E]}$ & $\mathbf{\overline{Var}_\theta[\partial_jE]}$ \\
+\midrule
+penalty, $\Pauto$ & $-0.15$ [$-0.22$, $-0.09$] & $+0.22$ [$+0.15$, $+0.29$] \\
+penalty, $\Ptight$ & $-0.15$ [$-0.21$, $-0.08$] & $+0.06$ [$-0.05$, $+0.15$] \\
+XY, basis start & $-0.18$ [$-0.29$, $-0.08$] & $-0.16$ [$-0.25$, $-0.09$] \\
+XY, Dicke start & $-0.15$ [$-0.23$, $-0.09$] & $-0.10$ [$-0.20$, $-0.02$] \\
+RealAmplitudes & $-0.18$ [$-0.20$, $-0.15$] & $-0.30$ [$-0.31$, $-0.28$] \\
+}
+
+\newcommand{\TabCost}{
+\rowcolor{tblhead}$n$ & $p=1$ & $p=2$ & $p=3$ \\
+\midrule
+8 & 123 / 52 (2.34) & 249 / 112 (2.23) & 379 / 179 (2.11) \\
+10 & 209 / 133 (1.57) & 424 / 294 (1.44) & 634 / 464 (1.37) \\
+12 & 310 / 137 (2.27) & 625 / 290 (2.15) & 948 / 454 (2.09) \\
+14 & 429 / 205 (2.09) & 875 / 466 (1.88) & 1328 / 717 (1.85) \\
+}
+
+\newcommand{\TabHW}{
+penalty, $p=1$ & 13 & 12.3 [11, 13] & 0.116 & 0.74 & 0.187 & 0.184 \\
+XY (basis), $p=1$ & 9 & 6.0 [6, 6] & 1.000 & 0.46 & 0.765 & 0.825 \\
+penalty, $p=2$ & 12 & 10.9 [8, 12] & 0.498 & 0.63 & 0.127 & 0.126 \\
+XY (basis), $p=2$ & 10 & 8.0 [8, 8] & 0.988 & 0.62 & 0.604 & 0.652 \\
+penalty, $p=3$ & 11 & 11.3 [11, 12] & 0.874 & 0.69 & 0.212 & 0.210 \\
+XY (basis), $p=3$ & 11 & 11.8 [10, 12] & 0.874 & 0.62 & 0.427 & 0.434 \\
+}
+
+\title{\vspace{-0.8cm}\Large\bfseries Constraint-native versus penalty QAOA for budgeted maximum coverage:\\ quality, trainability, hardware cost, and hybrid extensions}
+\author{Francesco Pisaturo\\[2pt]\small Independent work\thanks{ORCID: \href{https://orcid.org/0009-0002-5963-8036}{0009-0002-5963-8036} \quad DOI: \href{https://doi.org/10.5281/zenodo.23266050}{10.5281/zenodo.23266050}}}
+\date{October 2026}
+
+\begin{document}
+\twocolumn[
+\begin{@twocolumnfalse}
+\maketitle
+\vspace{-0.4cm}
+\begin{abstract}
+\noindent Budget constraints of the form $\sum_i x_i = k$ can be imposed on the Quantum
+Approximate Optimization Algorithm (QAOA) either through a quadratic penalty or structurally,
+with a Hamming-weight-preserving XY mixer. I compare the two encodings on a weather-station
+placement problem (maximum coverage with $k$ of $n$ stations) for $n=8$--$14$ and depth
+$p=1$--$3$, over \NR{} random instances (family R), \NH{} classically hard instances on which
+greedy and deterministic LP rounding both fail (family H), and a real-world geographical case
+study of Vienna ($n=12$, $k=4$). Using exact statevector simulation and identical metrics for
+all methods, the XY mixer reaches an expected coverage ratio of $0.795$--$0.811$ per feasible
+shot on R ($n=12$, $p=3$), against $0.653$--$0.659$ per feasible shot for penalty QAOA (or
+$\approx 0.37$ unconditional per shot when infeasible strings score zero). On feasible shots,
+under the tested penalty weights ($\Pauto$, $\Ptight$), depths ($p \le 3$), and COBYLA budget,
+penalty QAOA is statistically indistinguishable from sampling uniformly random $k$-subsets
+($0.653$) while discarding $43\%$--$45\%$ of shots to constraint violations. Over $n=6$--$14$,
+the rescaled cost variance over uniform random parameter samples shows no evidence of faster
+decay for either encoding (fitted slopes $-0.15$ to $-0.18$ per qubit with overlapping
+confidence intervals), indicating no differential global cost concentration at the tested scales.
+After routing to the heavy-hex coupling map of \texttt{ibm\_marrakesh} (both at
+\texttt{optimization\_level=1} on a single calibration instance per $n$ and across multi-instance
+ensembles at \texttt{optimization\_level=3}), penalty QAOA requires $1.37$--$2.34\times$ more
+two-qubit gates than basis-state XY-QAOA; including deterministic Dicke-state preparation adds
+$5kn - 5k^2 - 2n + 2k$ CNOTs before routing ($144$ CNOTs, or $\approx 160$--$220$ routed
+two-qubit gates at $n=12, k=4$), bringing total routed two-qubit counts close to parity with
+penalty QAOA at $p=1$--$2$. A retrospective re-analysis of a single archived job on
+\texttt{ibm\_marrakesh} ($n=12$) proves inconclusive due to uncalibrated parameters and missing
+raw shot counts, whereas noisy device emulations indicate higher feasible-shot retention for XY
+circuits. For $n=12$--$14$, exact-objective higher-order cost Hamiltonians yield modest quality
+gains at up to $17\times$ gate overhead, and QAOA-guided generative pre-training accelerates
+early convergence. At $n\le 14$, all tested instances are solved rapidly by standard classical
+methods; this study benchmarks encodings and hybrid workflows rather than claiming quantum
+advantage.
+\end{abstract}
+\vspace{0.5cm}
+\end{@twocolumnfalse}
+]
+\footnotetext[1]{ORCID: \href{https://orcid.org/0009-0002-5963-8036}{0009-0002-5963-8036} \quad DOI: \href{https://doi.org/10.5281/zenodo.23266050}{10.5281/zenodo.23266050}}
+
+\section{Introduction}
+Many combinatorial problems of practical interest carry hard cardinality constraints. In
+QAOA~\cite{farhi2014} the usual route is to fold them into the cost Hamiltonian as a quadratic
+penalty and retain the transverse-field mixer. The alternative proposed by Hadfield et
+al.~\cite{hadfield2019} is to choose a mixer that commutes with the constraint and to start from
+a feasible state, so that the circuit evolution remains confined to the feasible subspace. The
+second option removes the penalty weight as a hyperparameter and wastes no shots on infeasible
+bitstrings, but it alters both the circuit structure and the optimisation landscape.
+
+This report asks which encoding is preferable for a cardinality constraint, evaluating three core
+criteria alongside four hybrid extensions:
+\begin{enumerate}\setlength\itemsep{0pt}
+\item \textbf{Solution quality at fixed depth ($p=1$--$3$):} controlled comparison across \NR{}
+random instances, \NH{} classically hard instances, and a geographical Vienna case study with
+confidence intervals and paired Wilcoxon tests.
+\item \textbf{Trainability:} concentration of the rescaled cost and parameter-space gradient
+variance over random parameters~\cite{mcclean2018,arrasmith2022}.
+\item \textbf{Hardware gate cost and execution:} two-qubit gate counts after routing to a
+heavy-hex topology, and a statistical re-analysis of a hardware run on \texttt{ibm\_marrakesh}.
+\item \textbf{Hybrid extensions (E1--E4):} simulated annealing warm-starting (E1), GNN-based
+parameter prediction and size transfer (E2), exact-objective higher-order cost Hamiltonians
+beyond the QUBO proxy (E3), and generative model pre-training (E4).
+\end{enumerate}
+At $n\le 14$, exact enumeration and branch-and-bound solve every tested instance rapidly, so
+these experiments benchmark encodings and hybrid workflows rather than quantum advantage.
+
+\section{Problem and Encodings}
+\paragraph{Maximum coverage and its QUBO proxy.} Station $i$ covers the zone set $A_i$; we seek
+$x\in\{0,1\}^n$ with $\sum_i x_i=k$ maximising $f(x)=|\bigcup_{i:x_i=1}A_i|$. The exact integer
+program needs one variable per zone; a QUBO built from it would require slack qubits for every
+linking inequality. QAOA therefore optimises the quadratic proxy
+\begin{equation}
+g_\lambda(x)=\sum_i c_i x_i-\lambda\sum_{i<j} o_{ij}x_ix_j,\qquad c_i=|A_i|,\; o_{ij}=|A_i\cap A_j|,
+\end{equation}
+which is inclusion--exclusion truncated at second order. A zone covered by $m$ selected stations
+contributes $m-\lambda\binom{m}{2}$ to $g_\lambda$ and $1$ to $f$. For $\lambda=1$ the proxy is
+exact whenever $m\le 2$ and, by the Bonferroni inequalities, $g_1(x)\le f(x)$ in general; it
+under-counts zones covered three or more times. To verify proxy fidelity, $200$ independent
+instances ($n=12$ stations, $25$ demand zones placed uniformly in $[0,10]^2$, $k=4$, deterministic
+seeds $0$--$199$) were generated in each of two density regimes: sparse (coverage radius $2.2$,
+mean station degree $1.9$) and dense (coverage radius $3.0$, mean station degree $4.1$), verifying
+all $\binom{12}{4}=495$ feasible bitstrings by exhaustive enumeration. The maximiser of $g_1$ is
+a true global optimum of $f$ in \LamSparse\% (sparse) and \LamDense\% (dense) of cases, against
+\LamZeroSparse\% and \LamZeroDense\% without the overlap term ($\lambda=0$). Values away from
+$\lambda=1$ degrade accuracy: $\lambda=0.5$ drops exact recovery to $49.0\%$ (sparse) and $28.0\%$
+(dense), while $\lambda=2.0$ drops it to $76.5\%$ and $54.0\%$. Thus $\lambda=1$ is used
+throughout, and all metrics are evaluated against the true objective $f$, so proxy errors are
+fully accounted for.
+
+\paragraph{Penalty encoding.} Penalty QAOA minimises $C_P(x)=-g_1(x)+P(\sum_ix_i-k)^2$. Two
+values of $P$ are compared. $\Pauto=1+\sum_i c_i+\sum_{i<j}o_{ij}$ is the default of
+\texttt{qiskit-optimization}, a conservative upper bound on the objective range ($30$--$50$
+here). The second,
+\begin{equation}
+\Ptight = 1 + \max_{i \in \{1,\dots,n\}} \max\!\left(c_i,\; \sum_{\substack{j=1 \\ j \neq i}}^{n} o_{ij} - c_i\right),
+\end{equation}
+is the smallest integer value guaranteed by a worst-case swap argument to keep every minimiser
+feasible: removing one station from a $(k+t)$-station selection changes $-g_1$ by at most $c_i$
+while reducing the penalty by $P(2t-1)\ge P$, and adding one station to a $(k-t)$-station
+selection changes $-g_1$ by at most $\sum_{j\ne i}o_{ij}-c_i$ while reducing the penalty by at
+least $P$. Feasibility of the ground state was verified by brute force on every instance.
+
+\paragraph{Ansätze.} Penalty QAOA starts from $|+\rangle^{\otimes n}$ and alternates
+$e^{-i\gamma_l C_P}$ with $e^{-i\beta_l\sum_iX_i}$. The constraint-native ansatz alternates
+$e^{-i\gamma_l C}$, with $C=-g_1$ and no penalty, with a ring XY mixer applied as one Trotter
+step, $\prod_{i=1}^n e^{-i\beta_l(X_iX_{i+1}+Y_iY_{i+1})/2}$ (indices mod $n$). Each two-qubit
+factor preserves Hamming weight, so the ordered product preserves $\sum_i x_i = k$ exactly,
+independently of Trotter error. Two initial states are tested: the computational basis state
+$|1^k0^{n-k}\rangle$ (cheap; used on hardware) and the Dicke state $|D^n_k\rangle$, the uniform
+superposition over all $\binom{n}{k}$ feasible bitstrings and the exact subspace analogue of
+$|+\rangle^{\otimes n}$. Deterministic preparation of $|D^n_k\rangle$ requires $5kn - 5k^2 - 2n + 2k$
+CNOT gates~\cite{baertschi2019} (e.g., $144$ CNOTs before routing, or $\approx 160$--$220$
+routed two-qubit gates at $n=12, k=4$); that state-preparation overhead is excluded from the
+circuit counts in Section~\ref{sec:cost}, which therefore benchmark the basis-start ansatz.
+
+\section{Methods}
+\paragraph{Simulation and validation.} All circuits ($\le 2^{14}$ amplitudes) are simulated
+exactly with a custom NumPy statevector engine supporting reverse-mode (adjoint) differentiation.
+Cross-validation against Qiskit's \texttt{Statevector} and \texttt{ReverseEstimatorGradient}
+confirms state infidelity $1-F < 10^{-13}$ (well below $10^{-9}$) and gradient agreement to
+$<10^{-14}$ (well below $10^{-8}$).
+
+\paragraph{Metrics.} From the exact output probability distribution I report: (i) the feasible
+shot probability $p_{\mathrm{feas}} = \sum_{x:\sum x_i=k} p(x)$; (ii) the conditional expected
+approximation ratio $E[f(x)/f^\star \mid \text{feasible}]$; (iii) the single-shot optimal
+probability $p_{\mathrm{opt}} = \sum_{x:f(x)=f^\star,\sum x_i=k} p(x)$; (iv) the expected best
+ratio over $S$ independent shots, $\mathbb{E}[\max_{s\le S} \tilde{f}(x^{(s)})/f^\star]$ where
+infeasible shots score $\tilde{f}=0$; and (v) the ratio $f(x_{\mathrm{mode}})/f^\star$ of the
+most probable feasible bitstring. Every metric is benchmarked against uniform sampling over
+feasible $k$-subsets ($p=0$). No finite-shot noise enters the statevector benchmarks.
+
+\paragraph{Optimisation.} Each method receives an identical COBYLA budget ($250$ iterations,
+$4$ seeded restarts). The restart achieving the lowest proxy energy is selected, never the one
+with the highest true coverage. Because the encodings span different energy scales, $\gamma$ is
+parametrised in units of $\gamma_{\mathrm{scale}}/\max_S|a_S|$, where $a_S$ are the Pauli
+coefficients of the cost Hamiltonian and $\gamma_{\mathrm{scale}}$ is calibrated per method on
+separate validation instances.
+
+\paragraph{Instances and statistics.} Stations and $25$ demand zones are placed uniformly in a
+$10\times 10$ square. Family R (coverage radius $2.2$) comprises \NR{} instances across
+$n\in\{8,10,12,14\}$ with $k=\mathrm{round}(n/3)$ ($20, 20, 20, 12$ instances respectively).
+Family H (radius $3.0$, $n=12$, $k=4$) comprises \NH{} instances obtained via deterministic
+rejection sampling (sequential seeds starting at $0$, $3{,}682$ candidate draws, acceptance rate
+$12/3{,}682 = 0.326\% \approx \HardRate\%$) retaining only instances where both greedy selection
+and deterministic LP rounding fail to reach $f^\star$ (acceptance criteria, accepted seed IDs,
+and candidate logs are archived in \texttt{results/family\_H\_selection.csv}). On family R,
+greedy fails on only \GreedyFailR{} of \NR{} instances ($5\%$ for $n\in\{8,10,12\}$ and $0\%$ for
+$n=14$) and the LP relaxation is always integral. Confidence intervals are $95\%$ percentile
+bootstraps over instances; pairwise method comparisons are evaluated separately within each
+$(n,p)$ stratum using two-sided paired Wilcoxon signed-rank tests with instances as independent
+statistical units ($15$ distinct strata: $4$ sizes $\times$ $3$ depths on family R plus $3$
+depths on family H at $n=12$), with Holm--Bonferroni family-wise correction applied across the
+$15$ stratum tests.
+
+\section{Results}
+\subsection{Solution quality and Vienna case study}
+\begin{table*}[htb]\centering\small
+\fboxsep=6pt\fcolorbox{tblborder}{tblbg}{%
+\begin{tabular}{lcccc}\toprule
+\rowcolor{tblhead}\textbf{Method} & $\mathbf{p_{\mathrm{feas}}}$ & $\mathbf{E[f/f^\star\mid\text{feas.}]}$, R & $\mathbf{p_{\mathrm{opt}}}$, R & $\mathbf{E[f/f^\star\mid\text{feas.}]}$, H\\\midrule
+\TabQuality
+\bottomrule\end{tabular}}
+\caption{Quality at $p=3$, $n=12$ (mean [$95\%$ CI]). $p_{\mathrm{feas}}$ and $p_{\mathrm{opt}}$
+refer to family R ($20$ instances); the last column reports conditional coverage on family H
+($12$ classically hard instances).}
+\label{tab:quality}
+\end{table*}
+
+\begin{figure*}[htb]\centering
+\fboxsep=5pt\fcolorbox{tblborder}{tblbg}{%
+\setlength{\unitlength}{1mm}
+\begin{picture}(166,46)
+  % Panel (a): single-shot quality across n (p=3)
+  \put(12,42){\scriptsize\bfseries (a) Single-shot conditional quality ($p=3$)}
+  \put(1,16){\rotatebox{90}{\scriptsize $E[f/f^\star \mid \mathrm{feas.}]$}}
+  \color{gridcol}\linethickness{0.25mm}
+  \put(14,12){\line(1,0){62}}\put(14,21){\line(1,0){62}}\put(14,30){\line(1,0){62}}\put(14,39){\line(1,0){62}}
+  \put(20,10){\line(0,1){30}}\put(36,10){\line(0,1){30}}\put(52,10){\line(0,1){30}}\put(68,10){\line(0,1){30}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(14,10){\line(1,0){62}}\put(14,10){\line(0,1){30}}
+  \put(6,11){\tiny 0.60}\put(6,20){\tiny 0.70}\put(6,29){\tiny 0.80}\put(6,38){\tiny 0.90}
+  \put(19,6){\tiny 8}\put(34.5,6){\tiny 10}\put(50.5,6){\tiny 12}\put(66.5,6){\tiny 14}
+  \put(35,1.5){\scriptsize $n$ (qubits)}
+  % Uniform random dashed
+  \color{cRand}\linethickness{0.45mm}
+  \put(20,15.6){\line(1,0){16}}\put(36,15.6){\line(1,0){16}}\put(52,15.6){\line(1,0){16}}
+  % Penalty P_tight
+  \color{cPenTight}\linethickness{0.55mm}
+  \qbezier(20,16.5)(20,16.5)(36,15.7)\qbezier(36,15.7)(36,15.7)(52,17.3)\qbezier(52,17.3)(52,17.3)(68,18.0)
+  \put(20,16.5){\circle*{1.5}}\put(36,15.7){\circle*{1.5}}\put(52,17.3){\circle*{1.5}}\put(68,18.0){\circle*{1.5}}
+  % XY Dicke
+  \color{cXYDicke}\linethickness{0.6mm}
+  \qbezier(20,30.7)(20,30.7)(36,30.2)\qbezier(36,30.2)(36,30.2)(52,29.5)\qbezier(52,29.5)(52,29.5)(68,27.7)
+  \put(20,30.7){\circle*{1.7}}\put(36,30.2){\circle*{1.7}}\put(52,29.5){\circle*{1.7}}\put(68,27.7){\circle*{1.7}}
+  % XY Basis
+  \color{cXYBasis}\linethickness{0.6mm}
+  \qbezier(20,33.7)(20,33.7)(36,30.5)\qbezier(36,30.5)(36,30.5)(52,31.0)\qbezier(52,31.0)(52,31.0)(68,28.7)
+  \put(20,33.7){\circle*{1.7}}\put(36,30.5){\circle*{1.7}}\put(52,31.0){\circle*{1.7}}\put(68,28.7){\circle*{1.7}}
+
+  % Panel (b): Best-of-S shots (n=12, p=3)
+  \put(94,42){\scriptsize\bfseries (b) Best-of-$S$ shots ($n=12, p=3$)}
+  \put(84,15){\rotatebox{90}{\scriptsize $\mathbb{E}[\max_{s\le S} \tilde{f}/f^\star]$}}
+  \color{gridcol}\linethickness{0.25mm}
+  \put(96,12){\line(1,0){66}}\put(96,21){\line(1,0){66}}\put(96,30){\line(1,0){66}}\put(96,39){\line(1,0){66}}
+  \put(102,10){\line(0,1){30}}\put(120,10){\line(0,1){30}}\put(138,10){\line(0,1){30}}\put(156,10){\line(0,1){30}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(96,10){\line(1,0){66}}\put(96,10){\line(0,1){30}}
+  \put(88,11){\tiny 0.40}\put(88,20){\tiny 0.60}\put(88,29){\tiny 0.80}\put(88,38){\tiny 1.00}
+  \put(100,6){\tiny $10^0$}\put(118,6){\tiny $10^1$}\put(136,6){\tiny $10^2$}\put(154,6){\tiny $10^3$}
+  \put(122,1.5){\scriptsize Shots $S$}
+  % Penalty P_tight (0.365 -> 0.825 -> 0.955 -> 0.996)
+  \color{cPenTight}\linethickness{0.55mm}
+  \qbezier(102,10.5)(102,10.5)(120,30.1)\qbezier(120,30.1)(120,30.1)(138,36.0)\qbezier(138,36.0)(138,36.0)(156,37.8)
+  \put(102,10.5){\circle*{1.5}}\put(120,30.1){\circle*{1.5}}\put(138,36.0){\circle*{1.5}}\put(156,37.8){\circle*{1.5}}
+  % XY Basis (0.811 -> 0.878 -> 0.908 -> 0.922)
+  \color{cXYBasis}\linethickness{0.6mm}
+  \qbezier(102,29.5)(102,29.5)(120,32.5)\qbezier(120,32.5)(120,32.5)(138,33.9)\qbezier(138,33.9)(138,33.9)(156,34.5)
+  \put(102,29.5){\circle*{1.7}}\put(120,32.5){\circle*{1.7}}\put(138,33.9){\circle*{1.7}}\put(156,34.5){\circle*{1.7}}
+  % XY Dicke (0.795 -> 0.952 -> 0.991 -> 1.000)
+  \color{cXYDicke}\linethickness{0.6mm}
+  \qbezier(102,28.8)(102,28.8)(120,35.8)\qbezier(120,35.8)(120,35.8)(138,37.6)\qbezier(138,37.6)(138,37.6)(156,38.0)
+  \put(102,28.8){\circle*{1.7}}\put(120,35.8){\circle*{1.7}}\put(138,37.6){\circle*{1.7}}\put(156,38.0){\circle*{1.7}}
+  % Inline Legend
+  \color{cXYDicke}\put(115,21){\line(1,0){4}}\color{axiscol}\put(120,20.2){\tiny XY (Dicke)}
+  \color{cXYBasis}\put(115,17.5){\line(1,0){4}}\color{axiscol}\put(120,16.7){\tiny XY (basis)}
+  \color{cPenTight}\put(115,14){\line(1,0){4}}\color{axiscol}\put(120,13.2){\tiny penalty ($\Ptight$)}
+\end{picture}}
+\caption{Solution quality scaling on family R ($p=3$). (a) Conditional single-shot approximation
+ratio across $n=8$--$14$ versus uniform random $k$-subsets (grey). (b) Best-of-$S$ shot curve at
+$n=12$: infeasible shots score zero, penalising penalty QAOA at small $S$ while saturating at
+$S=1{,}000$.}
+\label{fig:quality}
+\end{figure*}
+
+Table~\ref{tab:quality} and Figure~\ref{fig:quality} summarise the quality comparison at $n=12, p=3$. Across all tested sizes
+($n=8$--$14$), penalty QAOA is within $0.015$ of a uniform sampler on its feasible subspace, and
+its unconditional single-shot optimal probability $p_{\mathrm{opt}}$ falls \emph{below} that of
+uniform random $k$-subsets ($0.006$--$0.007$ vs.\ $0.011$ at $n=12$, $p=3$). However, this drop
+in $p_{\mathrm{opt}}$ is entirely explained by the loss of infeasible shots: conditioning on
+feasibility yields $p_{\mathrm{opt}}/p_{\mathrm{feas}} \approx 0.0105$--$0.0124$, matching the
+uniform-random rate of $0.0114$. Depending on $n$ and $p$, $35\%$--$57\%$ of penalty QAOA shots
+violate the budget constraint ($p_{\mathrm{feas}}=0.567$ for $\Pauto$ and $0.554$ for $\Ptight$ at
+$n=12, p=3$). Using $\Ptight$ improves conditional coverage over $\Pauto$ on nearly every
+instance, but only by $0.005$--$0.011$.
+
+In conditional expected approximation ratio $E[f/f^\star\mid\text{feas.}]$, the constraint-native
+XY mixer outperforms penalty QAOA across all $15$ tested $(n,p)$ strata while maintaining
+$p_{\mathrm{feas}}=1.00$. With the Dicke initial state, it achieves higher $E[f/f^\star\mid\text{feas.}]$
+than penalty QAOA ($\Ptight$, and likewise $\Pauto$) in every one of the $15$ strata ($p < 0.002$
+per stratum after Holm--Bonferroni correction; \DickeWins{} of \DickeTot{} instance-depth pairs
+across the $84$ instances $\times 3$ depths), reaching $E[f/f^\star\mid\text{feas.}]=0.795$ and
+$p_{\mathrm{opt}}=0.073$ ($6.4\times$ uniform random and $>10\times$ penalty QAOA) at $n=12, p=3$,
+and $0.775$ ($p_{\mathrm{opt}}=0.015$) at $n=14, p=3$. With the computational basis start
+$|1^k0^{n-k}\rangle$, the mean conditional coverage gain is comparable ($0.811$ at $n=12, p=3$)
+and achieves nominal paired Wilcoxon $p<0.05$ in \BasisSig{} of \BasisTot{} $(n,p)$ strata ($12$
+on family R plus $3$ on family H; $12$ of $15$ remain significant at $\alpha=0.05$ after
+Holm--Bonferroni correction across the $15$ strata), but $p_{\mathrm{opt}}$ decays rapidly with
+$n$ ($0.029$ at $n=12$, $5.4\times 10^{-5}$ at $n=14$): shallow ring-XY layers keep probability
+amplitude concentrated within a small Hamming distance of the arbitrary initial bitstring. On
+family H ($n=12, p=3$), the ranking is preserved: deterministic greedy averages \GreedyH{} and LP
+rounding \LPH{}, whereas single shots of XY-QAOA reach $0.837$ (basis start) and $0.826$ (Dicke
+start, $p_{\mathrm{opt}}=0.042$), and $10$ shots from the Dicke-start circuit reach $0.957$
+[$0.950, 0.965$] (compared to $0.909$ [$0.899, 0.918$] for $10$ uniformly random $k$-subsets).
+Randomized LP rounding and classical simulated annealing, however, solve nearly all H instances.
+
+$p_{\mathrm{feas}}=1.00$. With the Dicke initial state, it beats penalty QAOA ($\Ptight$, and
+likewise $\Pauto$) on \DickeWins{} of \DickeTot{} ($100\%$) paired comparisons across all $84$
+instances and $3$ depths ($84\times 3 = 252$ pairs per penalty baseline), reaching
+$E[f/f^\star\mid\text{feas.}]=0.795$ and $p_{\mathrm{opt}}=0.073$ ($6.4\times$ uniform random
+and $>10\times$ penalty QAOA) at $n=12, p=3$, and $0.775$ ($p_{\mathrm{opt}}=0.015$) at $n=14, p=3$.
+With the computational basis start $|1^k0^{n-k}\rangle$, the mean coverage gain is comparable
+($0.811$ at $n=12, p=3$) and achieves nominal paired Wilcoxon $p<0.05$ in \BasisSig{} of
+\BasisTot{} $(n,p)$ settings ($12$ of $15$ after Holm--Bonferroni correction across the $15$
+tests), but $p_{\mathrm{opt}}$ decays rapidly with $n$ ($0.029$ at $n=12$, $5.4\times 10^{-5}$ at
+$n=14$): shallow ring-XY layers keep probability amplitude concentrated within a small Hamming
+distance of the arbitrary initial bitstring. On family H ($n=12, p=3$), the ranking is preserved:
+deterministic greedy averages \GreedyH{} and LP rounding \LPH{}, whereas single shots of XY-QAOA
+reach $0.837$ (basis start) and $0.826$ (Dicke start, $p_{\mathrm{opt}}=0.042$), and $10$ shots
+from the Dicke-start circuit reach $0.957$ [$0.950, 0.965$] (compared to $0.909$ [$0.899, 0.918$]
+for $10$ uniformly random $k$-subsets). Randomized LP rounding and classical simulated annealing,
+however, solve nearly all H instances.
+
+\paragraph{Geographical case study (Vienna).} On a $12$-station, $25$-zone urban network in
+Vienna ($k=4$, radius $3.5\,\mathrm{km}$, optimal coverage $f^\star=21/25$), XY-QAOA with Dicke
+start at $p=3$ achieves $E[f/f^\star\mid\text{feas.}]=0.821$ and $p_{\mathrm{opt}}=0.0320$,
+over $11\times$ higher than $\Ptight$ penalty QAOA ($p_{\mathrm{opt}}=0.0028$,
+$p_{\mathrm{feas}}=0.531$, conditional ratio $0.733$) and $8\times$ higher than uniform random
+subsets ($p_{\mathrm{opt}}=0.0040$, ratio $0.728$), reaching $0.933$ in $10$ shots and $1.000$ in
+$1{,}000$ shots.
+
+\paragraph{Distortion from aggregate metrics.} Two widely reported metrics obscure this gap.
+First, the most probable feasible bitstring of penalty QAOA often coincides with an optimum
+(mean ratio \PenTopOne{} at $p=1$ and $0.901$ at $p=3$ for $\Ptight$, $n=12$), even though the
+distribution over feasible states is nearly flat: the mode is genuine but unresolvable with
+realistic shot budgets. Second, taking the best of $S=1{,}000$ shots yields \PenBestK{} for
+penalty QAOA ($\Ptight$) and \RandBestK{} for uniform random $k$-subsets at $n=12, p=3$. An
+earlier version of this study scored penalty QAOA via best-of-$1{,}000$ (the default output of
+Qiskit's \texttt{MinimumEigenOptimizer}) and XY-QAOA via its single most frequent bitstring
+($0.814$), arriving at the opposite conclusion.
+
+\subsection{Trainability}
+\begin{table}[htb]\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\fboxsep=4pt\fcolorbox{tblborder}{tblbg}{%
+\begin{tabular}{@{}lcc@{}}\toprule
+\TabSlopes
+\bottomrule\end{tabular}}
+\caption{Fitted slope of $\ln$ variance per qubit for $n=6$--$14$ at $p=2$ ($5$ instances
+$\times$ $200$ random parameter samples per point, $95\%$ bootstrap CI). For reference, a
+Haar-random unitary $2$-design on $2^n$ dimensions yields $-\ln 2 \approx -0.693$; on the
+$\binom{n}{k}$-dimensional feasible subspace at $k=\mathrm{round}(n/3)$, an ordinary least-squares
+linear regression of $-\ln\binom{n}{k}$ over $n=6$--$14$ yields a slope of $\approx -0.64$ per
+qubit (consistent with the asymptotic binary-entropy limit $-H(1/3)\ln 2 \approx -0.637$).}\label{tab:slopes}
+\end{table}
+
+\begin{figure}[htb]\centering
+\fboxsep=4pt\fcolorbox{tblborder}{tblbg}{%
+\setlength{\unitlength}{1mm}
+\begin{picture}(79,40)
+  % Panel (a): Variance vs n (p=2)
+  \put(8,36){\scriptsize\bfseries (a) Size ($p=2$)}
+  \put(0.5,11){\rotatebox{90}{\scriptsize $\mathrm{Var}_\theta[E]$}}
+  \color{gridcol}\linethickness{0.2mm}
+  \put(10,12){\line(1,0){28}}\put(10,23){\line(1,0){28}}\put(10,33){\line(1,0){28}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(10,9){\line(1,0){28}}\put(10,9){\line(0,1){25}}
+  \put(3.5,11){\tiny $10^{-3}$}\put(3.5,22){\tiny $10^{-2}$}
+  \put(11,5.5){\tiny 6}\put(17.5,5.5){\tiny 8}\put(23.5,5.5){\tiny 10}\put(30,5.5){\tiny 12}\put(36,5.5){\tiny 14}
+  \put(22,1.5){\scriptsize $n$}
+  % XY Basis (high ~1.6e-2 -> 3.5e-3)
+  \color{cXYBasis}\linethickness{0.5mm}
+  \qbezier(12,26.2)(12,26.2)(18,22.5)\qbezier(18,22.5)(18,22.5)(24,22.2)\qbezier(24,22.2)(24,22.2)(30,19.8)\qbezier(30,19.8)(30,19.8)(36,17.8)
+  \put(12,26.2){\circle*{1.3}}\put(18,22.5){\circle*{1.3}}\put(24,22.2){\circle*{1.3}}\put(30,19.8){\circle*{1.3}}\put(36,17.8){\circle*{1.3}}
+  % Penalty P_tight
+  \color{cPenTight}\linethickness{0.5mm}
+  \qbezier(12,21.5)(12,21.5)(18,19.5)\qbezier(18,19.5)(18,19.5)(24,15.5)\qbezier(24,15.5)(24,15.5)(30,17.0)\qbezier(30,17.0)(30,17.0)(36,15.0)
+  \put(12,21.5){\circle*{1.3}}\put(18,19.5){\circle*{1.3}}\put(24,15.5){\circle*{1.3}}\put(30,17.0){\circle*{1.3}}\put(36,15.0){\circle*{1.3}}
+  % HEA
+  \color{cHEA}\linethickness{0.45mm}
+  \qbezier(12,21.8)(12,21.8)(18,18.0)\qbezier(18,18.0)(18,18.0)(24,17.9)\qbezier(24,17.9)(24,17.9)(30,16.0)\qbezier(30,16.0)(30,16.0)(36,13.6)
+  % XY Dicke
+  \color{cXYDicke}\linethickness{0.5mm}
+  \qbezier(12,19.0)(12,19.0)(18,13.2)\qbezier(18,13.2)(18,13.2)(24,11.8)\qbezier(24,11.8)(24,11.8)(30,13.8)\qbezier(30,13.8)(30,13.8)(36,11.7)
+  \put(12,19.0){\circle*{1.3}}\put(18,13.2){\circle*{1.3}}\put(24,11.8){\circle*{1.3}}\put(30,13.8){\circle*{1.3}}\put(36,11.7){\circle*{1.3}}
+
+  % Panel (b): Variance vs depth p (n=12)
+  \put(48,36){\scriptsize\bfseries (b) Depth ($n=12$)}
+  \color{gridcol}\linethickness{0.2mm}
+  \put(48,13){\line(1,0){28}}\put(48,22){\line(1,0){28}}\put(48,31){\line(1,0){28}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(48,9){\line(1,0){28}}\put(48,9){\line(0,1){25}}
+  \put(41,12){\tiny $10^{-4}$}\put(41,21){\tiny $10^{-3}$}\put(41,30){\tiny $10^{-2}$}
+  \color{cXYBasis}\put(66,28.2){\circle*{1.3}}\put(73,26.0){\circle*{1.3}}
+  % XY Dicke
+  \color{cXYDicke}\linethickness{0.5mm}
+  \qbezier(49,24.5)(49,24.5)(52,22.8)\qbezier(52,22.8)(52,22.8)(59,19.8)\qbezier(59,19.8)(59,19.8)(66,16.5)\qbezier(66,16.5)(66,16.5)(73,14.5)
+  \put(49,24.5){\circle*{1.3}}\put(52,22.8){\circle*{1.3}}\put(59,19.8){\circle*{1.3}}\put(66,16.5){\circle*{1.3}}\put(73,14.5){\circle*{1.3}}
+  % Penalty P_tight
+  \color{cPenTight}\linethickness{0.5mm}
+  \qbezier(49,26.8)(49,26.8)(52,27.3)\qbezier(52,27.3)(52,27.3)(59,19.3)\qbezier(59,19.3)(59,19.3)(66,15.8)\qbezier(66,15.8)(66,15.8)(73,11.2)
+  \put(49,26.8){\circle*{1.3}}\put(52,27.3){\circle*{1.3}}\put(59,19.3){\circle*{1.3}}\put(66,15.8){\circle*{1.3}}\put(73,11.2){\circle*{1.3}}
+\end{picture}}
+\caption{Trainability scaling on family R ($5$ instances $\times$ $200$ random parameter samples
+per point). (a) Rescaled cost variance $\mathrm{Var}_\theta[E]$ versus qubit count $n$ at
+$p=2$. (b) Cost variance versus circuit depth $p=1$--$8$ at $n=12$.}
+\label{fig:variance}
+\end{figure}
+
+For trainability diagnostics, $5$ family-R instances per qubit count $n\in\{6,8,10,12,14\}$
+(deterministic seeds $0$--$4$, distinct from the COBYLA optimisation runs) are evaluated at
+$200$ i.i.d.\ random parameter vectors per instance ($1{,}000$ samples per $(n,\text{ansatz})$
+point). Parameters are sampled uniformly over full periods of the un-rescaled circuit:
+$\gamma\in[0,2\pi)$, since all cost Hamiltonians have integer eigenvalues; $\beta\in[0,\pi)$ for
+the transverse-field mixer; and $[0,2\pi)$ for XY ring hops and $R_Y$ rotations. The observable is
+normalised as $E=\langle C\rangle/\|C\|_1$, where $\|C\|_1$ is the sum of absolute Pauli weights,
+ensuring $|E|\le 1$ across all encodings without altering the circuit angles. Exact partial
+derivatives $\partial_j E$ are computed via adjoint statevector differentiation and averaged
+equally across all $2p$ variational parameters (or $3p$ parameters for HEA).
+
+As shown in Table~\ref{tab:slopes} and Figure~\ref{fig:variance}, the cost variance $\mathrm{Var}_\theta[E]$ decays with $n$ at
+compatible rates across all tested ansätze ($-0.15$ to $-0.18$ per qubit, with overlapping $95\%$
+CIs over $5$ instances per size). These slopes are roughly four times shallower than the full-space
+($-\ln 2 \approx -0.693$) and feasible-subspace (OLS regression slope $\approx -0.64$ over
+$n=6$--$14$) $2$-design benchmarks, showing no evidence of differential global cost concentration
+at $n\le 14$. Across depth $p=1\to 8$ at $n=12$ ($120$ random parameter vectors per point across
+the same $5$ instances), $\mathrm{Var}_\theta[E]$ decreases by a factor of $10$--$45$ for penalty
+QAOA, Dicke-start XY-QAOA, and the hardware-efficient \texttt{RealAmplitudes} ansatz (HEA),
+whereas for basis-start XY-QAOA it remains nearly constant, consistent with amplitude localisation
+near $|1^k0^{n-k}\rangle$.
+
+The mean gradient component variance $\overline{\mathrm{Var}}_\theta[\partial_j E]$ matches the
+cost-variance scaling for XY-QAOA ($-0.16$ basis, $-0.10$ Dicke) and HEA ($-0.30$), but
+diverges for penalty QAOA, even growing with $n$ for $\Pauto$ ($+0.22$). This is an artefact of
+parameter units: multiplying the unnormalised observable by $c$ scales its variance by $c^2$,
+which is why we normalise the measured observable to $E=\langle C\rangle/\|C\|_1$ with fixed
+bounds $|E|\le 1$ across all encodings. Once $E$ is fixed, $\mathrm{Var}_\theta[E]$ depends only
+on the pushforward measure over states and is invariant under reparametrising the phase angle
+$\gamma \mapsto \gamma/\alpha$ (such as absorbing the penalty scale $P$ into $\gamma$) whenever
+sampling remains uniform over a full period of the evolution operator; by contrast, the raw
+derivative $\partial E/\partial\gamma$ still carries a factor of the phase generator's
+spectral norm (scaling with $P$), which inflates the gradient variance of $\Pauto$ with $n$.
+Moreover, under the circuit, observable, and parameter-distribution assumptions discussed in Ref.~\cite{arrasmith2022}, exponentially vanishing variance of the normalised cost $E$ over the uniform hypercube implies exponentially vanishing parameter gradients in canonical periodic coordinates.
+While global variance over random parameters does not probe local-trap density around optima or landscape conditioning, the absence of differential global cost concentration provides no evidence that global barren-plateau scaling accounts for the quality gap at $n\le 14$, without excluding local optimisation traps or ill-conditioning.
+
+\subsection{Gate cost after routing}\label{sec:cost}
+\begin{table}[htb]\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\fboxsep=4pt\fcolorbox{tblborder}{tblbg}{%
+\begin{tabular}{@{}lccc@{}}\toprule
+\TabCost
+\bottomrule\end{tabular}}
+\caption{Two-qubit (\texttt{CZ}) gate counts after transpilation for \texttt{FakeMarrakesh}
+(heavy-hex topology, \texttt{qiskit==2.3.1}, \texttt{optimization\_level=1} on a representative
+calibration instance per $n$, mean over $5$ transpiler seeds; multi-instance
+\texttt{optimization\_level=3} ensemble ratios are reported in the text): penalty / basis-start
+XY (ratio computed from unrounded seed means, e.g.\ $122.6/52.4 = 2.34$ at $n=8, p=1$). Both
+encodings are compiled with identical pass settings for the basis-start XY ansatz; deterministic
+Dicke-state preparation ($\approx 160$--$220$ additional routed two-qubit gates at $n=12, k=4$)
+is excluded.}\label{tab:cost}
+\end{table}
+
+\begin{figure}[htb]\centering
+\fboxsep=4pt\fcolorbox{tblborder}{tblbg}{%
+\setlength{\unitlength}{1mm}
+\begin{picture}(79,38)
+  \put(12,34){\scriptsize\bfseries Routed \texttt{CZ} count on \texttt{FakeMarrakesh}}
+  \put(1,9){\rotatebox{90}{\scriptsize Routed \texttt{CZ} gates}}
+  \color{gridcol}\linethickness{0.2mm}
+  \put(13,15){\line(1,0){62}}\put(13,22){\line(1,0){62}}\put(13,29){\line(1,0){62}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(13,8){\line(1,0){62}}\put(13,8){\line(0,1){24}}
+  \put(6.5,7.5){\tiny 0}\put(5,14.5){\tiny 400}\put(5,21.5){\tiny 800}\put(4,28.5){\tiny 1200}
+  \put(19,4.5){\tiny 8}\put(35,4.5){\tiny 10}\put(51,4.5){\tiny 12}\put(67,4.5){\tiny 14}
+  \put(36,1){\scriptsize $n$ (qubits)}
+  % Penalty p=3 (379, 634, 948, 1328 -> y = 8 + count*0.0175)
+  \color{cPenTight}\linethickness{0.6mm}
+  \qbezier(20,14.6)(20,14.6)(36,19.1)\qbezier(36,19.1)(36,19.1)(52,24.6)\qbezier(52,24.6)(52,24.6)(68,31.2)
+  \put(20,14.6){\circle*{1.5}}\put(36,19.1){\circle*{1.5}}\put(52,24.6){\circle*{1.5}}\put(68,31.2){\circle*{1.5}}
+  % Penalty p=2 (249, 424, 625, 875)
+  \linethickness{0.45mm}
+  \qbezier(20,12.4)(20,12.4)(36,15.4)\qbezier(36,15.4)(36,15.4)(52,18.9)\qbezier(52,18.9)(52,18.9)(68,23.3)
+  \put(20,12.4){\circle{1.4}}\put(36,15.4){\circle{1.4}}\put(52,18.9){\circle{1.4}}\put(68,23.3){\circle{1.4}}
+  % XY p=3 (179, 464, 454, 717)
+  \color{cXYBasis}\linethickness{0.6mm}
+  \qbezier(20,11.1)(20,11.1)(36,16.1)\qbezier(36,16.1)(36,16.1)(52,15.9)\qbezier(52,15.9)(52,15.9)(68,20.5)
+  \put(20,11.1){\circle*{1.5}}\put(36,16.1){\circle*{1.5}}\put(52,15.9){\circle*{1.5}}\put(68,20.5){\circle*{1.5}}
+  % XY p=1 (52, 133, 137, 205)
+  \linethickness{0.45mm}
+  \qbezier(20,8.9)(20,8.9)(36,10.3)\qbezier(36,10.3)(36,10.3)(52,10.4)\qbezier(52,10.4)(52,10.4)(68,11.6)
+  \put(20,8.9){\circle{1.4}}\put(36,10.3){\circle{1.4}}\put(52,10.4){\circle{1.4}}\put(68,11.6){\circle{1.4}}
+  % Legend
+  \color{cPenTight}\put(15,29.5){\line(1,0){4}}\color{axiscol}\put(20,28.8){\tiny penalty ($p=3,2$)}
+  \color{cXYBasis}\put(15,26.0){\line(1,0){4}}\color{axiscol}\put(20,25.3){\tiny XY basis ($p=3,1$)}
+\end{picture}}
+\caption{Post-routing two-qubit (\texttt{CZ}) gate scaling on \texttt{FakeMarrakesh} across
+$n=8$--$14$. All-to-all quadratic penalty interactions incur heavy SWAP overhead ($1.37$--$2.34\times$
+more \texttt{CZ} gates than basis-start XY-QAOA).}
+\label{fig:cost}
+\end{figure}
+
+In an idealised all-to-all architecture, one Trotter layer of the ring XY mixer uses $2n$
+two-qubit interactions, making the XY ansatz deeper than penalty QAOA when the overlap graph is
+sparse. After routing onto the heavy-hex coupling map of \texttt{FakeMarrakesh} using
+\texttt{qiskit==2.3.1} (evaluated first at \texttt{optimization\_level=1} on one representative
+calibration instance per $n$ averaged over $5$ transpiler seeds), the ordering reverses for the
+basis-start ansatz (Table~\ref{tab:cost} and Figure~\ref{fig:cost}): the quadratic
+penalty $P(\sum_i x_i - k)^2$ introduces an all-to-all $Z_i Z_j$ interaction graph requiring
+extensive SWAP routing, whereas the nearest-neighbour ring XY mixer and sparse coverage overlaps
+map efficiently onto heavy-hex degree-$2$/$3$ vertices. Consequently, penalty QAOA requires
+$1.37$--$2.34\times$ more native \texttt{CZ} gates than basis-start XY-QAOA ($2.09\times$ at
+$n=12, p=3$ and $1.85\times$ at $n=14, p=3$; ratios in Table~\ref{tab:cost} are computed from
+unrounded seed means prior to integer display rounding). Extending the transpilation benchmark
+across $10$ family-R instances per size at \texttt{optimization\_level=3} ($20$ Sabre
+layout/routing trials, commutative cancellation, and two-qubit block resynthesis) reduces
+absolute gate counts by $18\%$--$27\%$ for both encodings while preserving the relative
+advantage of basis-start XY-QAOA (penalty circuits require $1.45$--$2.22\times$ more
+\texttt{CZ} gates, e.g.\ $718\pm 34$ vs.\ $349\pm 21$ at $n=12, p=3$ and $1{,}012\pm 49$ vs.\
+$558\pm 31$ at $n=14, p=3$). These counts apply strictly to the basis-start XY circuit; when
+deterministic Dicke-state preparation~\cite{baertschi2019} is included, its $O(kn)$ two-qubit
+gate overhead ($\approx 160$--$220$ routed gates at $n=12, k=4$) removes this gate-count advantage
+at $p=1$ and narrows it substantially at $p=2$--$3$. The ratio is lowest at $n=10$ ($1.37$--$1.57$), whose calibration
+instance has the highest overlap-graph density. Standard deviations over transpiler seeds are a few
+percent; in \texttt{qiskit==2.3.1}'s preset pass manager, Sabre layout and routing execute a fixed,
+deterministic trial budget determined by the chosen optimisation level ($5$ trials at
+\texttt{optimization\_level=1} and $20$ trials at \texttt{optimization\_level=3}, parallelised
+across available host threads without altering the trial count or seed sequence).
+
+\subsection{Hardware execution}
+\begin{table*}[htb]\centering\small
+\fboxsep=6pt\fcolorbox{tblborder}{tblbg}{%
+\begin{tabular}{lcccccc}\toprule
+\rowcolor{tblhead}\textbf{Circuit} & \textbf{hardware} & \textbf{simulator} & $\mathbf{P(U\ge\mathrm{hw})}$ & $\mathbf{E[f/f^\star\mid\text{feas.}]}$ & \textbf{emul.} $\mathbf{p_{\mathrm{feas}}}$ & \textbf{mitigated}\\\midrule
+\TabHW
+\bottomrule\end{tabular}}
+\caption{Job on \texttt{ibm\_marrakesh} ($4{,}000$ shots per circuit, $n=12$, $k=4$, optimal
+coverage $f^\star=13$). ``Hardware'' and ``simulator'': best coverage among the $10$ most frequent
+feasible bitstrings ($4{,}000$ noiseless shots, mean [$95\%$ range]). $P(U\ge\mathrm{hw})$:
+probability that uniform random $12$-bit strings match or exceed the hardware score. The last two
+columns give the emulated feasible fraction (\texttt{Aer} with device calibration, $1{,}000$
+shots), raw and with tensored readout error mitigation.}\label{tab:hw}
+\end{table*}
+
+\begin{figure*}[htb]\centering
+\fboxsep=5pt\fcolorbox{tblborder}{tblbg}{%
+\setlength{\unitlength}{1mm}
+\begin{picture}(166,44)
+  % Panel (a): Hardware top-10 vs Uniform Null Model
+  \put(10,40){\scriptsize\bfseries (a) \texttt{ibm\_marrakesh} top-10 vs.\ uniform null model}
+  \put(1,12){\rotatebox{90}{\scriptsize Best coverage (top-10)}}
+  \color{gridcol}\linethickness{0.25mm}
+  \put(13,12){\line(1,0){65}}\put(13,20){\line(1,0){65}}\put(13,28){\line(1,0){65}}\put(13,36){\line(1,0){65}}
+  % Uniform null 95% band [10, 13] -> y = 12 + (val-6)*3.2 -> [24.8, 34.4]
+  \color{tblhead}\put(13,24.8){\rule{65mm}{9.6mm}}
+  \color{cRand}\linethickness{0.4mm}\put(13,29.5){\line(1,0){65}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(13,10){\line(1,0){65}}\put(13,10){\line(0,1){28}}
+  \put(7.5,11.5){\tiny 6}\put(7.5,18){\tiny 8}\put(6.5,24.5){\tiny 10}\put(6.5,31){\tiny 12}
+  \put(16,6){\tiny pen}\put(26,6){\tiny XY}\put(36,6){\tiny pen}\put(46,6){\tiny XY}\put(56,6){\tiny pen}\put(66,6){\tiny XY}
+  \put(20,2){\tiny $p=1$}\put(40,2){\tiny $p=2$}\put(60,2){\tiny $p=3$}
+  % Simulator points (blue): 12.3, 6.0, 10.9, 8.0, 11.3, 11.8 -> y = 12 + (v-6)*3.2
+  \color{cXYDicke}
+  \put(17,32.2){\circle*{1.5}}\put(27,12.0){\circle*{1.5}}\put(37,27.7){\circle*{1.5}}
+  \put(47,18.4){\circle*{1.5}}\put(57,29.0){\circle*{1.5}}\put(67,30.6){\circle*{1.5}}
+  % Hardware points (red-orange): 13, 9, 12, 10, 11, 11
+  \color{cPenTight}
+  \put(19,34.4){\circle*{1.7}}\put(29,21.6){\circle*{1.7}}\put(39,31.2){\circle*{1.7}}
+  \put(49,24.8){\circle*{1.7}}\put(59,28.0){\circle*{1.7}}\put(69,28.0){\circle*{1.7}}
+  \color{cPenTight}\put(43,15.5){\circle*{1.5}}\color{axiscol}\put(45.5,14.8){\tiny hardware}
+  \color{cXYDicke}\put(43,12.2){\circle*{1.5}}\color{axiscol}\put(45.5,11.5){\tiny noiseless sim.}
+
+  % Panel (b): Feasible shot fraction P_feas under noise
+  \put(92,40){\scriptsize\bfseries (b) Feasible shot fraction $p_{\mathrm{feas}}$ ($n=12$)}
+  \put(84,15){\rotatebox{90}{\scriptsize $p_{\mathrm{feas}}$}}
+  \color{gridcol}\linethickness{0.25mm}
+  \put(95,16.5){\line(1,0){68}}\put(95,23){\line(1,0){68}}\put(95,29.5){\line(1,0){68}}\put(95,36){\line(1,0){68}}
+  \color{cRand}\linethickness{0.35mm}\put(95,13.1){\line(1,0){68}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(95,10){\line(1,0){68}}\put(95,10){\line(0,1){28}}
+  \put(87,9.5){\tiny 0.00}\put(87,16){\tiny 0.25}\put(87,22.5){\tiny 0.50}\put(87,29){\tiny 0.75}\put(87,35.5){\tiny 1.00}
+  \put(98,6){\tiny pen}\put(109,6){\tiny XY}\put(120,6){\tiny pen}\put(131,6){\tiny XY}\put(142,6){\tiny pen}\put(153,6){\tiny XY}
+  \put(102.5,2){\tiny $p=1$}\put(124.5,2){\tiny $p=2$}\put(146.5,2){\tiny $p=3$}
+  % Bars: height = P_feas * 26mm from y=10
+  % pen p=1: sim 0.20 (5.2), aer 0.187 (4.9), mit 0.184 (4.8)
+  \color{cXYDicke}\put(97,10){\rule{2.2mm}{5.2mm}}
+  \color{cPenTight}\put(99.4,10){\rule{2.2mm}{4.9mm}}
+  \color{cXYBasis}\put(101.8,10){\rule{2.2mm}{4.8mm}}
+  % XY p=1: sim 1.00 (26), aer 0.765 (19.9), mit 0.825 (21.5)
+  \color{cXYDicke}\put(108,10){\rule{2.2mm}{26.0mm}}
+  \color{cPenTight}\put(110.4,10){\rule{2.2mm}{19.9mm}}
+  \color{cXYBasis}\put(112.8,10){\rule{2.2mm}{21.5mm}}
+  % pen p=2: sim 0.10 (2.6), aer 0.127 (3.3), mit 0.126 (3.3)
+  \color{cXYDicke}\put(119,10){\rule{2.2mm}{2.6mm}}
+  \color{cPenTight}\put(121.4,10){\rule{2.2mm}{3.3mm}}
+  \color{cXYBasis}\put(123.8,10){\rule{2.2mm}{3.3mm}}
+  % XY p=2: sim 1.00 (26), aer 0.604 (15.7), mit 0.652 (17.0)
+  \color{cXYDicke}\put(130,10){\rule{2.2mm}{26.0mm}}
+  \color{cPenTight}\put(132.4,10){\rule{2.2mm}{15.7mm}}
+  \color{cXYBasis}\put(134.8,10){\rule{2.2mm}{17.0mm}}
+  % pen p=3: sim 0.25 (6.5), aer 0.212 (5.5), mit 0.210 (5.5)
+  \color{cXYDicke}\put(141,10){\rule{2.2mm}{6.5mm}}
+  \color{cPenTight}\put(143.4,10){\rule{2.2mm}{5.5mm}}
+  \color{cXYBasis}\put(145.8,10){\rule{2.2mm}{5.5mm}}
+  % XY p=3: sim 1.00 (26), aer 0.427 (11.1), mit 0.434 (11.3)
+  \color{cXYDicke}\put(152,10){\rule{2.2mm}{26.0mm}}
+  \color{cPenTight}\put(154.4,10){\rule{2.2mm}{11.1mm}}
+  \color{cXYBasis}\put(156.8,10){\rule{2.2mm}{11.3mm}}
+  % Legend
+  \color{cXYDicke}\put(120,33.5){\rule{2.5mm}{2mm}}\color{axiscol}\put(123.5,33.7){\tiny noiseless}
+  \color{cPenTight}\put(138,33.5){\rule{2.5mm}{2mm}}\color{axiscol}\put(141.5,33.7){\tiny Aer noisy}
+  \color{cXYBasis}\put(120,30.2){\rule{2.5mm}{2mm}}\color{axiscol}\put(123.5,30.4){\tiny readout-mitigated}
+\end{picture}}
+\caption{Hardware re-analysis and noisy emulation ($n=12, k=4$). (a) Archived
+\texttt{ibm\_marrakesh} scores fall inside or below the $95\%$ uniform-random null band (shaded,
+mean $11.5$). (b) Emulated feasible shot fraction $p_{\mathrm{feas}}$: XY circuits retain
+$42.7\%$--$76.5\%$ feasibility versus $12.1\%$ uniform strings (dashed), with two-qubit gate
+noise dominating over readout errors.}
+\label{fig:hw}
+\end{figure*}
+
+Six circuits (both encodings, $p=1,2,3$, basis start for the XY mixer, single COBYLA run each)
+were executed once on \texttt{ibm\_marrakesh}, recording the best coverage among the $10$ most
+frequent feasible bitstrings. Rebuilding the circuits offline from the archived parameter sets
+and transpiled metadata confirms that their idealised depths match the hardware job logs. Applied
+to uniformly random $12$-bit strings, this statistic yields a null mean of \NullMean{}/$13$ ($95\%$
+range $[10, 13]$, Table~\ref{tab:hw} and Figure~\ref{fig:hw}a); every observed hardware value ($9$ to $13$) falls within or
+below the uniform-noise range ($P(U\ge\mathrm{hw}) \in [0.116, 1.000]$). Furthermore, the specific
+parameter sets submitted in that run were weak even in noiseless simulation, achieving conditional
+coverage ratios of only $0.46$--$0.62$ for XY-QAOA (below the uniform-subset baseline of $0.588$ on
+that specific hardware instance, as well as the family-R average of $0.653$). Noisy device
+emulation (Figure~\ref{fig:hw}b) shows that XY circuits retain $42.7\%$--$76.5\%$ feasible shots
+(versus $18.7\%$--$21.2\%$ for penalty QAOA and $12.1\%$ for uniform bitstrings), demonstrating
+higher feasible-shot retention under simulated device noise, while tensored readout mitigation
+shifts $p_{\mathrm{feas}}$ by at most $6.0$ percentage points in simulation. Because only a
+single hardware job was run and raw shot counts were not archived, readout mitigation could not
+be applied retroactively and the empirical hardware outcome distribution cannot be reliably
+separated from gate-noise or parameter-quality effects, rendering that run inconclusive.
+
+\subsection{Hybrid quantum--classical extensions (E1--E4)}
+To evaluate how encoding quality affects downstream hybrid workflows, four additional experiments
+were conducted on the same instance families (results aggregated in Table~\ref{tab:ext} and Figure~\ref{fig:ext}).
+
+\begin{table*}[htb]\centering\small
+\fboxsep=6pt\fcolorbox{tblborder}{tblbg}{%
+\begin{tabular}{llccc}\toprule
+\rowcolor{tblhead}\textbf{Exp.} & \textbf{Benchmark} & \textbf{XY / Learned / Exact} & \textbf{Baseline} & \textbf{Wilcoxon} $\mathbf{p}$\\\midrule
+E1 & SA warm-start, R ($n=12$) & \textbf{0.907} [0.875, 0.939] & 0.859 (rand) / 0.847 (pen) & $1.9\times 10^{-4}$ / $8.8\times 10^{-5}$ \\
+E1 & SA warm-start, R ($n=14$) & \textbf{0.743} [0.625, 0.850] & 0.656 (rand) / 0.680 (pen) & $9.8\times 10^{-4}$ / $2.4\times 10^{-3}$ \\
+E1 & SA warm-start, H ($n=12$) & \textbf{0.736} [0.636, 0.829] & 0.705 (rand) / 0.659 (greedy) & $6.8\times 10^{-3}$ / $2.1\times 10^{-2}$ \\
+\midrule
+E2 & GNN params (raw), $n=12$ & \textbf{0.786} [0.771, 0.800] & 0.780 (med) / 0.622 (rand) & $0.033$ / $1.9\times 10^{-9}$ \\
+E2 & GNN params (raw), $n=14$ & \textbf{0.796} [0.775, 0.816] & 0.787 (med) / 0.638 (rand) & $0.042$ / $4.9\times 10^{-4}$ \\
+E2 & GNN params (ref.), $n=14$ & \textbf{0.801} [0.782, 0.820] & 0.799 (med) / 0.775 (per-inst) & $0.233$ / $1.5\times 10^{-3}$ \\
+\midrule
+E3 & Beyond-QUBO ($p=2$), F & \textbf{0.938} ($p_{\mathrm{opt}}=0.291$) & 0.924 ($p_{\mathrm{opt}}=0.196$) & $0.012$ / $6.8\times 10^{-3}$ \\
+\midrule
+E4 & Gen.\ pretrain (step 0), R12 & \textbf{0.762} [0.739, 0.787] & 0.605 (rand) / 0.592 (none) & $1.9\times 10^{-6}$ / $1.9\times 10^{-6}$ \\
+E4 & Gen.\ pretrain (step 25), R12 & \textbf{0.751} [0.723, 0.777] & 0.691 (rand) / 0.651 (none) & $1.9\times 10^{-5}$ / $3.8\times 10^{-6}$ \\
+E4 & Gen.\ pretrain (step 300), R14 & \textbf{0.960} ($p_{\mathrm{opt}}=0.697$) & 0.945 ($p_{\mathrm{opt}}=0.488$, rand) & $0.052$ / $4.9\times 10^{-3}$ \\
+\bottomrule\end{tabular}}
+\caption{Summary of hybrid extensions E1--E4 (mean [$95\%$ bootstrap CI] and paired Wilcoxon
+$p$-values). E1: probability $P(\text{optimal})$ of simulated annealing ($40$ sweeps) initialised
+from QAOA samples vs.\ random feasible subsets and greedy. E2: conditional ratio
+$E[f/f^\star\mid\text{feas.}]$ of GNN-predicted vs.\ median and random parameters before
+(``raw'') and after local COBYLA refinement (``ref.''; $n=14$ refined GNN [$0.782, 0.820$] vs.\
+from-scratch per-instance [$0.746, 0.803$], $p=1.5\times 10^{-3}$). E3: exact-objective
+higher-order vs.\ QUBO proxy Hamiltonian at $p=2$ on proxy-failing instances (F, $n=12$). E4:
+generative model conditional ratio at training steps $0$, $25$, and $300$.}\label{tab:ext}
+\end{table*}
+
+\begin{figure*}[htb]\centering
+\fboxsep=5pt\fcolorbox{tblborder}{tblbg}{%
+\setlength{\unitlength}{1mm}
+\begin{picture}(166,42)
+  % Panel (a): E1 SA warm-start
+  \put(4,38){\scriptsize\bfseries (a) E1: SA warm-start $P(\mathrm{opt})$}
+  \color{gridcol}\linethickness{0.2mm}
+  \put(7,21){\line(1,0){33}}\put(7,33){\line(1,0){33}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(7,9){\line(1,0){33}}\put(7,9){\line(0,1){25}}
+  \put(1,8.5){\tiny 0.0}\put(1,20.5){\tiny 0.5}\put(1,32.5){\tiny 1.0}
+  \put(9,5){\tiny R12}\put(20,5){\tiny R14}\put(31,5){\tiny H12}
+  % Bars (h = val * 24mm): R12 (0.907, 0.847, 0.859), R14 (0.743, 0.680, 0.656), H12 (0.736, 0.692, 0.705)
+  \color{cXYDicke}\put(8.5,9){\rule{2mm}{21.8mm}}
+  \color{cPenTight}\put(10.7,9){\rule{2mm}{20.3mm}}
+  \color{cRand}\put(12.9,9){\rule{2mm}{20.6mm}}
+  \color{cXYDicke}\put(19.5,9){\rule{2mm}{17.8mm}}
+  \color{cPenTight}\put(21.7,9){\rule{2mm}{16.3mm}}
+  \color{cRand}\put(23.9,9){\rule{2mm}{15.7mm}}
+  \color{cXYDicke}\put(30.5,9){\rule{2mm}{17.7mm}}
+  \color{cPenTight}\put(32.7,9){\rule{2mm}{16.6mm}}
+  \color{cRand}\put(34.9,9){\rule{2mm}{16.9mm}}
+  \color{cXYDicke}\put(8,1.5){\rule{2mm}{2mm}}\color{axiscol}\put(10.5,1.5){\tiny XY}
+  \color{cPenTight}\put(16,1.5){\rule{2mm}{2mm}}\color{axiscol}\put(18.5,1.5){\tiny pen}
+  \color{cRand}\put(25,1.5){\rule{2mm}{2mm}}\color{axiscol}\put(27.5,1.5){\tiny rand}
+
+  % Panel (b): E2 GNN transfer
+  \put(46,38){\scriptsize\bfseries (b) E2: GNN transfer ($p=3$)}
+  \color{gridcol}\linethickness{0.2mm}
+  \put(49,17){\line(1,0){32}}\put(49,25){\line(1,0){32}}\put(49,33){\line(1,0){32}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(49,9){\line(1,0){32}}\put(49,9){\line(0,1){25}}
+  \put(43,8.5){\tiny 0.5}\put(43,20.5){\tiny 0.7}\put(43,32.5){\tiny 0.9}
+  \put(52,5){\tiny $n=12$}\put(68,5){\tiny $n=14$}
+  % y = 9 + (val - 0.5)*60mm
+  % n=12: rand 0.622 (7.3), med 0.780 (16.8), GNN 0.786 (17.2), ref 0.793 (17.6)
+  \color{cRand}\put(51,9){\rule{2mm}{7.3mm}}
+  \color{cXYBasis}\put(53.2,9){\rule{2mm}{16.8mm}}
+  \color{cXYDicke}\put(55.4,9){\rule{2mm}{17.2mm}}
+  \color{cPenAuto}\put(57.6,9){\rule{2mm}{17.6mm}}
+  % n=14: rand 0.638 (8.3), med 0.787 (17.2), GNN 0.796 (17.8), ref 0.801 (18.1)
+  \color{cRand}\put(67,9){\rule{2mm}{8.3mm}}
+  \color{cXYBasis}\put(69.2,9){\rule{2mm}{17.2mm}}
+  \color{cXYDicke}\put(71.4,9){\rule{2mm}{17.8mm}}
+  \color{cPenAuto}\put(73.6,9){\rule{2mm}{18.1mm}}
+  \color{cXYBasis}\put(49,1.5){\rule{2mm}{2mm}}\color{axiscol}\put(51.5,1.5){\tiny med}
+  \color{cXYDicke}\put(58,1.5){\rule{2mm}{2mm}}\color{axiscol}\put(60.5,1.5){\tiny GNN}
+  \color{cPenAuto}\put(68,1.5){\rule{2mm}{2mm}}\color{axiscol}\put(70.5,1.5){\tiny +ref}
+
+  % Panel (c): E3 Beyond QUBO
+  \put(87,38){\scriptsize\bfseries (c) E3: Exact vs.\ QUBO}
+  \color{gridcol}\linethickness{0.2mm}
+  \put(90,21){\line(1,0){31}}\put(90,33){\line(1,0){31}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(90,9){\line(1,0){31}}\put(90,9){\line(0,1){25}}
+  \put(84,8.5){\tiny 0.0}\put(84,20.5){\tiny 0.5}\put(84,32.5){\tiny 1.0}
+  \put(93,5){\tiny D12}\put(103,5){\tiny F12}\put(112,5){\tiny $p_{\mathrm{opt}}$(F)}
+  % D12 ratio (0.946 vs 0.949), F12 ratio (0.924 vs 0.938), F12 p_opt (0.196 vs 0.291)
+  \color{cPenTight}\put(93,9){\rule{2.3mm}{22.7mm}}
+  \color{cXYDicke}\put(95.5,9){\rule{2.3mm}{22.8mm}}
+  \color{cPenTight}\put(103,9){\rule{2.3mm}{22.2mm}}
+  \color{cXYDicke}\put(105.5,9){\rule{2.3mm}{22.5mm}}
+  \color{cPenTight}\put(113,9){\rule{2.3mm}{4.7mm}}
+  \color{cXYDicke}\put(115.5,9){\rule{2.3mm}{7.0mm}}
+  \put(102,29){\tiny $13.1\times$}\put(112,29){\tiny $17.0\times$}
+  \color{cPenTight}\put(90,1.5){\rule{2mm}{2mm}}\color{axiscol}\put(92.5,1.5){\tiny QUBO}
+  \color{cXYDicke}\put(103,1.5){\rule{2mm}{2mm}}\color{axiscol}\put(105.5,1.5){\tiny exact}
+
+  % Panel (d): E4 Generative pretraining
+  \put(126,38){\scriptsize\bfseries (d) E4: Gen.\ pretrain (R12)}
+  \color{gridcol}\linethickness{0.2mm}
+  \put(130,15){\line(1,0){33}}\put(130,24){\line(1,0){33}}\put(130,33){\line(1,0){33}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(130,9){\line(1,0){33}}\put(130,9){\line(0,1){25}}
+  \put(123.5,14.5){\tiny 0.6}\put(123.5,23.5){\tiny 0.8}\put(123.5,32.5){\tiny 1.0}
+  \put(130,5){\tiny 0}\put(141,5){\tiny 100}\put(158,5){\tiny 300}
+  \put(141,1.5){\scriptsize step}
+  % y = 15 + (val - 0.60)*45mm
+  % XY pretrain: 0.762 (22.3) -> 0.751 (21.8) -> 0.910 (29.0) -> 0.979 (32.1)
+  \color{cXYDicke}\linethickness{0.6mm}
+  \qbezier(131,22.3)(131,22.3)(135,21.8)\qbezier(135,21.8)(135,21.8)(144,29.0)\qbezier(144,29.0)(144,29.0)(161,32.1)
+  \put(131,22.3){\circle*{1.4}}\put(135,21.8){\circle*{1.4}}\put(144,29.0){\circle*{1.4}}\put(161,32.1){\circle*{1.4}}
+  % Random pretrain: 0.605 (15.2) -> 0.691 (19.1) -> 0.880 (27.6) -> 0.973 (31.8)
+  \color{cPenTight}\linethickness{0.5mm}
+  \qbezier(131,15.2)(131,15.2)(135,19.1)\qbezier(135,19.1)(135,19.1)(144,27.6)\qbezier(144,27.6)(144,27.6)(161,31.8)
+  \put(131,15.2){\circle*{1.3}}\put(135,19.1){\circle*{1.3}}\put(144,27.6){\circle*{1.3}}\put(161,31.8){\circle*{1.3}}
+  \color{cXYDicke}\put(143,14){\line(1,0){3}}\color{axiscol}\put(147,13.3){\tiny XY}
+  \color{cPenTight}\put(143,10.8){\line(1,0){3}}\color{axiscol}\put(147,10.1){\tiny rand}
+\end{picture}}
+\caption{Hybrid extensions E1--E4. (a) Simulated annealing optimal recovery $P(\mathrm{opt})$ from
+XY-QAOA, penalty QAOA, and random initialisations. (b) Zero-shot and refined GNN parameter
+transfer across $n=12 \to 14$. (c) Exact-objective higher-order vs.\ QUBO proxy performance and
+post-routing \texttt{CZ} overhead factor. (d) Generative MADE variational annealing trajectory on
+family R ($n=12$).}
+\label{fig:ext}
+\end{figure*}
+
+\paragraph{E1: Simulated annealing warm-start.} Classical simulated annealing uses fixed-weight
+pairwise swap moves ($x_i \leftrightarrow x_j$ preserving $\sum_i x_i=k$) over $40$ sweeps
+($40n$ single-swap Metropolis proposals per run) with a geometric temperature schedule from
+$T_0=2.0$ to $T_{\mathrm{end}}=0.05$ and no early-stopping criterion. For each instance, $32$
+independent SA trajectories are launched from bitstrings drawn i.i.d.\ from the Dicke-start
+XY-QAOA ($p=3$) distribution, penalty-QAOA ($\Ptight$, $p=3$, with infeasible draws repaired via
+greedy station addition/removal), or uniform random $k$-subsets, and $P(\text{optimal})$ is
+aggregated as the fraction of trajectories reaching $f^\star$. XY-QAOA initialisation significantly
+increases optimal recovery across every benchmark: $0.907$ vs.\ $0.859$ ($18$ wins, $0$ losses)
+on R ($n=12$, $20$ instances), $0.743$ vs.\ $0.656$ ($11$ wins, $0$ losses) on R ($n=14$, $12$
+instances), and $0.736$ vs.\ $0.659$ greedy ($10$ wins, $2$ losses, $p=0.021$) on family H ($12$
+instances).
+
+\paragraph{E2: Parameter transfer via Graph Neural Networks.} A $3$-layer message-passing GNN
+(hidden dimension $32$, node features $[c_i/25,\, \sum_j o_{ij}/25,\, k/n]$, edge weights
+$o_{ij}/25$, global mean-pooling readout to $2p=6$ angles) is trained with Adam
+($\text{lr}=3\times 10^{-3}$, $150$ epochs, seed $42$) using an unsupervised expected-energy
+loss $-\langle g_1(\gamma,\beta)\rangle$ on $30$ freshly generated family-R training graphs at
+$n=12$ ($k=4$, seeds $100$--$129$), disjoint from all evaluation benchmarks. Evaluated zero-shot
+on the $20$ unseen family-R test instances at $n=12$ and transferred zero-shot without retraining
+to the $12$ unseen family-R instances at $n=14$ ($k=5$), GNN-predicted angles outperform both
+random parameters ($+0.164$ on $n=12$, $+0.158$ on $n=14$) and the cross-instance median
+($+0.006$ on $n=12$, $p=0.033$; $+0.008$ on $n=14$, $p=0.042$). After local COBYLA refinement
+($120$ iterations), GNN ($0.793$ [$0.775, 0.810$] at $n=12$; $0.801$ [$0.782, 0.820$] at $n=14$)
+and median initialisations ($0.792$ [$0.774, 0.809$] and $0.799$ [$0.780, 0.818$]) converge to
+statistically indistinguishable optima ($p=0.41$ and $p=0.233$), both outperforming from-scratch
+per-instance COBYLA optimisation ($0.772$ [$0.748, 0.795$], $p=2.9\times 10^{-4}$ at $n=12$;
+$0.775$ [$0.746, 0.803$], $p=1.5\times 10^{-3}$ at $n=14$).
+
+\paragraph{E3: Exact-objective higher-order cost Hamiltonians beyond QUBO.} To test whether
+second-order truncation limits QAOA on high-overlap networks, two additional $12$-instance
+benchmarks ($n=12$, $k=4$, $25$ zones in $[0,10]^2$) were generated: dense family D (radius
+$3.0$, seeds $200$--$211$) and proxy-failing family F (radius $3.2$, obtained via rejection
+sampling over sequential seeds starting at $500$ until $12$ instances were collected where
+$\arg\max_{\sum x_i=k} g_1(x)$ fails to achieve $f^\star$, requiring $164$ candidate draws).
+Replacing the quadratic proxy $g_1$ with the exact multi-body coverage Hamiltonian
+$C_{\mathrm{exact}}=-f(x)$ (exact in representing the coverage objective, while still optimised
+variationally by QAOA at $p=2$) improves single-shot optimal probability on F from $0.196$ to
+$0.291$ (exact unrounded difference $+0.0956$, rounded to $+0.095$ from displayed values; $11$
+wins, $1$ loss, $p=0.0068$) and conditional ratio from $0.924$ to $0.938$ ($p=0.012$). However,
+multi-body inclusion--exclusion terms inflate the Pauli weight from $2$ to $9$, expanding the
+Hamiltonian from $64.7$ to $777.0$ Pauli terms and increasing transpiled two-qubit gate counts at
+$p=1$ by $17.0\times$ (from $322.3$ to $5{,}477.3$ \texttt{CZ} gates on F, and $13.1\times$ from
+$303.7$ to $3{,}987.8$ on dense instances D), rendering exact-objective higher-order encoding
+impractical on noisy hardware.
+
+\paragraph{E4: Generative model pre-training.} A Masked Autoencoder for Distribution Estimation
+(MADE, $2$ hidden layers of $64$ units, ReLU activations) is pre-trained via cross-entropy for
+$100$ Adam steps ($\text{lr}=10^{-3}$, batch size $256$, $3$ seeds per instance) on $2{,}048$
+feasible shots sampled from Dicke-start XY-QAOA ($p=3$) or uniform random $k$-subsets, then
+fine-tuned for $300$ variational annealing gradient steps ($\text{lr}=2\times 10^{-3}$, linear
+inverse-temperature schedule $\beta_{\mathrm{ann}}: 0.5 \to 8.0$, infeasible samples masked to
+zero). On family R ($n=12$), QAOA pre-training yields strong early-training gains at step $0$
+($0.762$ [$0.739, 0.787$] vs.\ $0.605$ [$0.583, 0.628$] random-pretrained and $0.592$
+[$0.571, 0.614$] unpretrained; $p=1.9\times 10^{-6}$) and step $25$ ($0.751$ [$0.723, 0.777$] vs.\
+$0.691$ [$0.665, 0.716$] and $0.651$ [$0.625, 0.677$]). By step $300$, all three initialisations
+converge to statistically indistinguishable conditional coverage on R ($n=12$: $0.979$
+[$0.967, 0.989$] vs.\ $0.973$ [$0.960, 0.985$], Wilcoxon $p=0.18$; H, $n=12$: $0.986$
+[$0.974, 0.995$] vs.\ $0.982$ [$0.969, 0.992$], $p=0.31$), while on R ($n=14$) QAOA pre-training
+retains a higher $p_{\mathrm{opt}}$ at step $300$ ($0.697$ vs.\ $0.488$ for random pre-training,
+$p=0.0049$) without a significant difference in mean conditional ratio ($0.960$ vs.\ $0.945$,
+$p=0.052$).
+
+\section{Discussion}
+The quality gap has a clear mechanistic explanation, though one potential methodological confounder
+must be noted. With $\Pauto$, the penalty coefficients are an order of magnitude larger than the
+coverage weights, so the cost spectrum is dominated by Hamming-weight violations. Moreover,
+because $\gamma$ is scaled by $1/\max_S |a_S|$ and $\gamma_{\mathrm{scale}}$ is tuned on proxy
+energy (which is likewise dominated by feasibility), penalty QAOA can operate with small effective
+phase angles on the objective term $-g_1(x)$. A shallow circuit and its optimiser spend their
+capacity increasing the feasible fraction (from $0.44$ at $p=1$ to $0.57$ at $p=3$ for $\Pauto$,
+and $0.43$ to $0.55$ for $\Ptight$, at $n=12$) while barely biasing the relative amplitudes within
+the feasible subspace. Reducing the penalty by roughly $5\times$ to $\Ptight$ improves conditional
+coverage by less than $0.011$, which suggests that exploring all $2^n$ bitstrings under the
+transverse-field mixer is a major bottleneck; nevertheless, a fine-grained scan of $P$ across
+$(0, \Ptight]$ with post-selection is required to strictly separate penalty-induced phase
+under-rotation from mixer-space dilution. The ring XY mixer eliminates infeasible states
+structurally; replacing the computational basis start with the permutation-symmetric Dicke
+state $|D^n_k\rangle$ removes arbitrary station-labelling bias and prevents single-shot
+$p_{\mathrm{opt}}$ collapse.
+
+\paragraph{Warm-starting and supplementary checks.} Warm-starting penalty QAOA from the LP
+relaxation~\cite{egger2021} (solving the continuous relaxation of the exact zone-coverage LP via
+\texttt{scipy.optimize.linprog}, clamping fractional station weights to
+$\tilde{x}_i = \min(\max(x_i^{\mathrm{LP}}, \varepsilon), 1-\varepsilon)$ with regularisation
+$\varepsilon=0.05$ so that the mixer is not frozen at the boundaries, and applying initial qubit
+rotations $R_Y(2\arcsin\sqrt{\tilde{x}_i})$) was evaluated across all $20$ family-R instances at
+$n=12$ and all $12$ family-H instances at $n=12$ (archived in \texttt{results/warm\_start\_lp.csv}).
+On family R ($n=12$), LP warm-starting raises the conditional coverage ratio of penalty QAOA at
+$p=3$ from \StdR{} (evaluated with identical COBYLA seeds on the same $20$ instances) to \WsR{},
+surpassing Dicke-start XY-QAOA ($0.795$). However, because the LP relaxation is always integral on
+family R ($x_i^{\mathrm{LP}}\in\{0,1\}$), the regularised product state already concentrates
+probability mass $(1-\varepsilon)^n = 0.95^{12} \approx 0.540$ on the exact classical optimum
+$x^{\mathrm{LP}}$ (with the remaining amplitude distributed over nearby bitstrings via
+$\varepsilon$), meaning the performance gain on R stems directly from the classical optimum
+already supplied by the integral LP solver rather than from quantum optimisation. On family H ---
+where LP rounding fails --- warm-starting still raises penalty QAOA at $p=3$ from \StdH{} to
+\WsH{}, matching Dicke-start XY-QAOA ($0.826$) at the cost of requiring an external classical LP
+solver (whose runtime is excluded from the quantum gate counts, Figure~\ref{fig:supp}a). In
+single-frequency trigonometric form holds exactly, whereas ridge-regression parameter initialisation
+for penalty QAOA yields no improvement.
+
+\begin{figure}[htb]\centering
+\fboxsep=4pt\fcolorbox{tblborder}{tblbg}{%
+\setlength{\unitlength}{1mm}
+\begin{picture}(79,38)
+  % Panel (a): LP Warm-Start
+  \put(4,34){\scriptsize\bfseries (a) LP warm-start ($n=12$)}
+  \color{gridcol}\linethickness{0.2mm}
+  \put(10,14){\line(1,0){28}}\put(10,23){\line(1,0){28}}\put(10,31){\line(1,0){28}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(10,8){\line(1,0){28}}\put(10,8){\line(0,1){24}}
+  \put(4,13.5){\tiny 0.70}\put(4,22.5){\tiny 0.80}\put(4,30.5){\tiny 0.90}
+  \put(13,4.5){\tiny 1}\put(23,4.5){\tiny 2}\put(33,4.5){\tiny 3}
+  \put(19,1){\scriptsize depth $p$}
+  % y = 14 + (val - 0.70)*90mm
+  % WS-R: 0.815 (24.4), 0.829 (25.6), 0.834 (26.1)
+  \color{cXYDicke}\linethickness{0.55mm}
+  \qbezier(13.5,24.4)(13.5,24.4)(23.5,25.6)\qbezier(23.5,25.6)(23.5,25.6)(33.5,26.1)
+  \put(13.5,24.4){\circle*{1.4}}\put(23.5,25.6){\circle*{1.4}}\put(33.5,26.1){\circle*{1.4}}
+  % WS-H: 0.815 (24.4), 0.822 (25.0), 0.827 (25.4)
+  \color{cXYBasis}\linethickness{0.5mm}
+  \qbezier(13.5,24.4)(13.5,24.4)(23.5,25.0)\qbezier(23.5,25.0)(23.5,25.0)(33.5,25.4)
+  % Std-H: 0.731 (16.8), 0.733 (17.0), 0.733 (17.0)
+  \color{cPenTight}\linethickness{0.5mm}
+  \qbezier(13.5,16.8)(13.5,16.8)(23.5,17.0)\qbezier(23.5,17.0)(23.5,17.0)(33.5,17.0)
+  \put(13.5,16.8){\circle*{1.3}}\put(23.5,17.0){\circle*{1.3}}\put(33.5,17.0){\circle*{1.3}}
+  % Std-R: 0.680 (12.2), 0.683 (12.5), 0.683 (12.5)
+  \color{cPenAuto}\linethickness{0.5mm}
+  \qbezier(13.5,12.2)(13.5,12.2)(23.5,12.5)\qbezier(23.5,12.5)(23.5,12.5)(33.5,12.5)
+  \put(13.5,12.2){\circle*{1.3}}\put(23.5,12.5){\circle*{1.3}}\put(33.5,12.5){\circle*{1.3}}
+  \color{cXYDicke}\put(12,29){\line(1,0){3}}\color{axiscol}\put(16,28.3){\tiny WS (R,H)}
+  \color{cPenTight}\put(12,20){\line(1,0){3}}\color{axiscol}\put(16,19.3){\tiny std (H,R)}
+
+  % Panel (b): ma-QAOA variance vs parameters
+  \put(44,34){\scriptsize\bfseries (b) ma-QAOA ($n=12$)}
+  \color{gridcol}\linethickness{0.2mm}
+  \put(49,13){\line(1,0){28}}\put(49,21){\line(1,0){28}}\put(49,29){\line(1,0){28}}
+  \color{axiscol}\linethickness{0.35mm}
+  \put(49,8){\line(1,0){28}}\put(49,8){\line(0,1){24}}
+  \put(42,12.5){\tiny $10^{-5}$}\put(42,20.5){\tiny $10^{-4}$}\put(42,28.5){\tiny $10^{-3}$}
+  \put(54,4.5){\tiny $10^1$}\put(68,4.5){\tiny $10^2$}
+  \put(57,1){\scriptsize params}
+  % Standard QAOA (2->90 params: 4.4e-3 -> 7.9e-6)
+  \color{cPenTight}\linethickness{0.55mm}
+  \qbezier(50,30.5)(50,30.5)(54,28.0)\qbezier(54,28.0)(54,28.0)(59,20.5)\qbezier(59,20.5)(59,20.5)(64,13.5)\qbezier(64,13.5)(64,13.5)(69,12.2)
+  \put(50,30.5){\circle*{1.3}}\put(54,28.0){\circle*{1.3}}\put(59,20.5){\circle*{1.3}}\put(64,13.5){\circle*{1.3}}\put(69,12.2){\circle*{1.3}}
+  % ma-QAOA (90, 180 params: 3.3e-6, 3.6e-6)
+  \color{cXYDicke}\linethickness{0.6mm}
+  \qbezier(69,9.5)(69,9.5)(74,9.8)
+  \put(69,9.5){\circle*{1.5}}\put(74,9.8){\circle*{1.5}}
+  \color{cPenTight}\put(57,28.5){\line(1,0){3}}\color{axiscol}\put(61,27.8){\tiny std QAOA}
+  \color{cXYDicke}\put(52,15){\line(1,0){3}}\color{axiscol}\put(56,14.3){\tiny ma-QAOA}
+\end{picture}}
+\caption{Supplementary checks ($n=12$). (a) LP warm-start penalty QAOA versus standard penalty QAOA
+across depth $p=1$--$3$ on families R and H. (b) Cost variance $\mathrm{Var}_\theta[E]$ against
+variational parameter count: $90$-parameter ma-QAOA at $p=1$ matches the concentration of
+$p=45$ standard QAOA.}
+\label{fig:supp}
+\end{figure}
+
+\paragraph{Limitations.} (i) Scale: exact statevector benchmarks are restricted to $n\le 14$, so
+fitted variance slopes are descriptive rather than asymptotic. (ii) Classical tractability: all
+tested instances are solved rapidly by branch-and-bound or exhaustive enumeration, and
+family H is solved reliably by simulated annealing. (iii) Objective approximation: the QUBO proxy
+is exact only up to pairwise overlaps, though E3 demonstrates that exact-objective multi-body
+terms are prohibitively expensive in gate count. (iv) State preparation and $P$-tuning:
+deterministic Dicke-state preparation adds $O(kn)$ two-qubit gates not included in Table~\ref{tab:cost}
+(which benchmarks the basis-start XY ansatz at \texttt{optimization\_level=1} alongside
+multi-instance \texttt{optimization\_level=3} ensemble totals in Section~\ref{sec:cost}), and
+penalty QAOA was evaluated only at $\Pauto$ and $\Ptight$ rather than a continuous sweep of $P$.
+(v) Hardware data: the \texttt{ibm\_marrakesh} evaluation rests on a single job without archived
+raw shot counts.
+
+\paragraph{Next\hspace{0.25em}steps.} Simulating the XY mixer directly inside the $\binom{n}{k}$-dimensional
+feasible subspace opens $n=16$--$24$ to exact testing. Evaluating quantum heuristics against
+classical solvers will require larger maximum-coverage instances with genuine LP integrality gaps.
+Future hardware runs should archive raw bitstring counts, execute an on-device uniform-superposition
+null circuit, acquire readout calibration matrices in the same batch, and deploy parameter sets
+already verified to achieve high conditional quality in noiseless simulation.
+
+\section{Conclusion}
+For cardinality-constrained maximum coverage at $n\le 14$ and $p\le 3$, enforcing the budget
+constraint natively via a Hamming-weight-preserving XY mixer produces both a substantially higher
+conditional single-shot approximation ratio ($E[f/f^\star\mid\text{feas.}]$) and a higher
+single-shot optimal sampling probability ($p_{\mathrm{opt}}$) than quadratic penalty encodings at
+the tested penalty weights ($\Pauto$, $\Ptight$) and COBYLA budget, which perform no better than
+uniform random feasible sampling while discarding nearly half of all shots. Global cost
+concentration over uniform random parameter samples shows no evidence of faster decay across
+encodings at $n\le 14$, and routing to a heavy-hex topology shows that penalty circuits require
+between $1.37\times$ and $2.34\times$ more two-qubit gates at \texttt{optimization\_level=1}
+($1.45\times$--$2.22\times$ more across multi-instance ensembles at \texttt{optimization\_level=3})
+than basis-start constraint-native circuits, whereas including $O(kn)$ Dicke-state preparation
+brings total gate counts close to parity at shallow depth. While noisy device emulations suggest
+higher feasible-shot retention for XY circuits, the single archived \texttt{ibm\_marrakesh} run
+is inconclusive due to uncalibrated parameters and missing raw shot counts. Finally, evaluating
+QAOA variants using only the most probable bitstring or best-of-$1{,}000$ shots obscures these
+differences and can invert empirical conclusions.
+
+Executions of the accompanying notebooks (\texttt{quantum\_sensor\_placement.ipynb} and
+\texttt{qaoa\_ai\_extensions.ipynb}, pinned environment with \texttt{Python 3.12},
+\texttt{qiskit==2.3.1}, \texttt{qiskit-aer==0.17.2}, and \texttt{NumPy 2.2}, archived tables
+and raw CSV logs for families R, H, D, F and extensions E1--E4 in \texttt{results/}) are
+available in the Zenodo archive (\href{https://doi.org/10.5281/zenodo.23266050}{DOI: 10.5281/zenodo.23266050})
+and accompanying code repository (\texttt{https://github.com/francescopisaturo/qaoa-budgeted-coverage}).
+Parts of the code and manuscript were drafted with the assistance of an AI tool; the author
+verified all derivations, numerical outputs, and text, and assumes full responsibility for the
+content.
+
+\begin{thebibliography}{9}\small\setlength\itemsep{0pt}
+\bibitem{farhi2014} E.~Farhi, J.~Goldstone, S.~Gutmann, \emph{A quantum approximate optimization algorithm}, arXiv:1411.4028 (2014).
+\bibitem{hadfield2019} S.~Hadfield et al., \emph{From the quantum approximate optimization algorithm to a quantum alternating operator ansatz}, Algorithms \textbf{12}, 34 (2019).
+\bibitem{mcclean2018} J.~R.~McClean et al., \emph{Barren plateaus in quantum neural network training landscapes}, Nat.\ Commun.\ \textbf{9}, 4812 (2018).
+\bibitem{arrasmith2022} A.~Arrasmith et al., \emph{Equivalence of quantum barren plateaus to cost concentration and narrow gorges}, Quantum Sci.\ Technol.\ \textbf{7}, 045015 (2022).
+\bibitem{baertschi2019} A.~B\"artschi, S.~Eidenbenz, \emph{Deterministic preparation of Dicke states}, FCT 2019, LNCS 11651 (2019).
+\bibitem{egger2021} D.~J.~Egger, J.~Mare\v{c}ek, S.~Woerner, \emph{Warm-starting quantum optimization}, Quantum \textbf{5}, 479 (2021).
+\bibitem{herrman2022} R.~Herrman et al., \emph{Multi-angle quantum approximate optimization algorithm}, Sci.\ Rep.\ \textbf{12}, 6781 (2022).
+\bibitem{nakanishi2020} K.~M.~Nakanishi, K.~Fujii, S.~Todo, \emph{Sequential minimal optimization for quantum-classical hybrid algorithms}, Phys.\ Rev.\ Research \textbf{2}, 043158 (2020).
+\end{thebibliography}
+\end{document}
