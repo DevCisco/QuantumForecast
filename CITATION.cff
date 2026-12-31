@@ -1,12 +1,14 @@
 cff-version: 1.2.0
 message: "If you use this code or these results, please cite it as below."
-title: "Constraint-native versus penalty QAOA for budgeted maximum coverage"
+title: "Constraint-native versus penalty QAOA for budgeted maximum coverage: quality, trainability, hardware cost, and hybrid extensions"
 authors:
   - family-names: "Pisaturo"
     given-names: "Francesco"
     orcid: "https://orcid.org/0009-0002-5963-8036"
-version: "1.0.0"
+version: "1.1.0"
 doi: 10.5281/zenodo.23266050
-date-released: "2026-10-09"
-license: MIT
-repository-code: "https://github.com/DevCisco/QuantumForecast.git"
+date-released: "2026-12-21"
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/francescopisaturo/qaoa-budgeted-coverage"

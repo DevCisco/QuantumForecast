@@ -1,0 +1,26 @@
+{
+  "title": "Constraint-native versus penalty QAOA for budgeted maximum coverage: quality, trainability, hardware cost, and hybrid extensions",
+  "upload_type": "software",
+  "license": "MIT",
+  "description": "Reproducible study (notebooks, results tables, 9-page report) comparing penalty and constraint-native (XY-mixer) QAOA for budgeted maximum coverage, with follow-up experiments on quantum samples as warm starts, learned QAOA parameters with a graph neural network, exact beyond-QUBO cost Hamiltonians, and quantum samples as pretraining data for an autoregressive GRU generative model fine-tuned with REINFORCE. Exact simulation, n = 8-14; one re-analysed IBM hardware run. Independent work by a student; not an official publication of, nor endorsed by, any university.",
+  "creators": [
+    {
+      "name": "Pisaturo, Francesco",
+      "orcid": "0009-0002-5963-8036"
+    }
+  ],
+  "keywords": [
+    "QAOA",
+    "quantum optimization",
+    "XY mixer",
+    "constrained optimization",
+    "barren plateaus",
+    "graph neural networks",
+    "warm start",
+    "maximum coverage",
+    "autoregressive networks",
+    "pretraining",
+    "REINFORCE"
+  ],
+  "version": "1.1.0"
+}
