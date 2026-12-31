@@ -1,6 +1,6 @@
 # Constraint-native versus penalty QAOA for budgeted maximum coverage: quality, trainability, hardware cost, and hybrid extensions
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23266050.svg)](https://doi.org/10.5281/zenodo.23266050)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24033062.svg)](https://doi.org/10.5281/zenodo.24033062)
 [![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/francescopisaturo/qaoa-budgeted-coverage)
 [![License: MIT](https://img.shields.io/badge/Code%20License-MIT-yellow.svg)](LICENSE)
 [![License: CC BY 4.0](https://img.shields.io/badge/Data%20%26%20Text%20License-CC%20BY%204.0-lightgrey.svg)](LICENSE-CC-BY-4.0.md)
